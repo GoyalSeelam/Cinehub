@@ -126,15 +126,21 @@ Resources:
           PortMappings:
             - ContainerPort: 3000
           Environment:
-            - { Name: NEXTAUTH_URL, Value: !Sub 'https://${Hostname}' }
+            - Name: NEXTAUTH_URL
+              Value: !Sub 'https://${Hostname}'
             - { Name: GITHUB_ID, Value: !Ref GithubId }
             - { Name: GOOGLE_CLIENT_ID, Value: !Ref GoogleClientId }
           Secrets:
-            - { Name: DATABASE_URL, ValueFrom: !Sub '${AppSecret}:DATABASE_URL::' }
-            - { Name: NEXTAUTH_SECRET, ValueFrom: !Sub '${AppSecret}:NEXTAUTH_SECRET::' }
-            - { Name: NEXTAUTH_JWT_SECRET, ValueFrom: !Sub '${AppSecret}:NEXTAUTH_JWT_SECRET::' }
-            - { Name: GITHUB_SECRET, ValueFrom: !Sub '${AppSecret}:GITHUB_SECRET::' }
-            - { Name: GOOGLE_CLIENT_SECRET, ValueFrom: !Sub '${AppSecret}:GOOGLE_CLIENT_SECRET::' }
+            - Name: DATABASE_URL
+              ValueFrom: !Sub '${AppSecret}:DATABASE_URL::'
+            - Name: NEXTAUTH_SECRET
+              ValueFrom: !Sub '${AppSecret}:NEXTAUTH_SECRET::'
+            - Name: NEXTAUTH_JWT_SECRET
+              ValueFrom: !Sub '${AppSecret}:NEXTAUTH_JWT_SECRET::'
+            - Name: GITHUB_SECRET
+              ValueFrom: !Sub '${AppSecret}:GITHUB_SECRET::'
+            - Name: GOOGLE_CLIENT_SECRET
+              ValueFrom: !Sub '${AppSecret}:GOOGLE_CLIENT_SECRET::'
           LogConfiguration:
             LogDriver: awslogs
             Options:

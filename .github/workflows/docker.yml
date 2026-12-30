@@ -1,7 +1,8 @@
 name: Docker
 
 # Pull requests and master: build only, to prove the image still builds.
-# Tags vX.Y.Z: build and push to Docker Hub as X.Y.Z. Cloud imports the
+# Tags vX.Y.Z: publish deploy/fargate.yaml to the resource_url in cloud.yaml,
+# then build and push to Docker Hub as X.Y.Z. Cloud imports the
 # same tag through its Git webhook and copies the image by digest.
 on:
   pull_request:
@@ -31,6 +32,22 @@ jobs:
         if: env.PUSH == 'true'
         run: |
           test -n "${{ vars.DOCKERHUB_REPOSITORY }}" || { echo "::error::Set the DOCKERHUB_REPOSITORY repository variable."; exit 1; }
+
+      - uses: aws-actions/configure-aws-credentials@v4
+        if: env.PUSH == 'true'
+        with:
+          aws-region: us-east-1
+          aws-access-key-id: ${{ vars.AWS_ACCESS_KEY_ID }}
+          aws-secret-access-key: ${{ secrets.AWS_SECRET_ACCESS_KEY }}
+
+      - name: Publish CloudFormation template
+        if: env.PUSH == 'true'
+        run: |
+          url=$(sed -n 's/^  resource_url: //p' cloud.yaml)
+          url=${url//'${Git.Version}'/${GITHUB_REF_NAME#v}}
+          path=${url#https://}
+          aws s3 cp deploy/fargate.yaml "s3://${path%%.s3.*}/${path#*/}" --content-type text/yaml --cache-control 'max-age=31536000,immutable'
+          curl --fail --silent --show-error --head "$url" >/dev/null || { echo "::error::$url is not publicly readable. Check the bucket policy."; exit 1; }
 
       - uses: docker/setup-buildx-action@v3
 
