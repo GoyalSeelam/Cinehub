@@ -6,13 +6,6 @@ version:
   # .github/workflows/docker.yml publishes deploy/fargate.yaml to this address.
   resource_url: https://goyal-cinehub.s3.us-east-1.amazonaws.com/cloudformation/cinehub-${Git.Version}.yaml
   resource_params:
-    distribution:
-      cloud:
-        images:
-          web:
-            source: docker.io/goyal192419/cinehub:${Git.Version}
-            parameter: CloudImageWeb
-            verify_revision: true
     engine: fargate
     hosting_modes:
     - AppHub
@@ -32,6 +25,9 @@ version:
       ParameterValue: ${Cluster.Outputs.ServiceSubnets}
     - ParameterKey: Hostname
       ParameterValue: ${Deployment.hostname}
+    - ParameterKey: CloudImageWeb
+      ParameterValue: docker.io/goyal192419/cinehub:${Git.Version}
+      UpdateOnUpgrade: true
     - ParameterKey: NextAuthSecret
       ParameterValue: ${Generator.Hex.64}
     required_outputs:
